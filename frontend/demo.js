@@ -628,11 +628,45 @@ function safeSwitchTab(name) {
 
 // ── Wire up demo launch button ────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-    // The existing "🎦 Live Demo" button now launches the guided tour
+    const videoModal = document.getElementById('videoDemoModal');
+    const videoPlayer = document.getElementById('demoVideoPlayer');
+    const closeBtn = document.getElementById('closeVideoModalBtn');
+    const backdrop = document.getElementById('videoModalBackdrop');
+
+    const openModal = () => {
+        if (videoModal && videoPlayer) {
+            videoModal.style.display = 'flex';
+            setTimeout(() => {
+                videoModal.classList.add('active');
+            }, 10);
+            videoPlayer.currentTime = 0;
+            videoPlayer.play().catch(err => console.log('Autoplay blocked:', err));
+        }
+    };
+
+    const closeModal = () => {
+        if (videoModal && videoPlayer) {
+            videoModal.classList.remove('active');
+            videoPlayer.pause();
+            setTimeout(() => {
+                videoModal.style.display = 'none';
+            }, 300);
+        }
+    };
+
+    // The "🎦 Live Demo" button opens the premium video modal
     document.getElementById('liveDemoBtn')?.addEventListener('click', () => {
-        // Close old-style demo overlay if open
-        document.getElementById('demoOverlay').style.display = 'none';
-        startGuidedTour();
+        openModal();
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+    backdrop?.addEventListener('click', closeModal);
+
+    // ESC key listener
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && videoModal && videoModal.style.display === 'flex') {
+            closeModal();
+        }
     });
 
     // Keep old demo overlay close button working
